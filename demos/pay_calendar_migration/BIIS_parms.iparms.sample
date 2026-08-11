@@ -1,0 +1,7 @@
+; Stand-in for the workflow parameter file /data/BIISINT/control/BIIS_parms.iparms.
+; Leave the pay period parameters empty to let the system date pick the current
+; pay period (the PARAMETERS_NOT_EXIST branch of rtr_Parameter_Non_Parameter).
+[Pay_Calendar.WF:wf_Pay_Calendar]
+$$WF_PAY_CALENDAR_EMAIL_LIST=biis-operators@example.gov
+$$WF_PP_END_YEAR=
+$$WF_PP_NUM=
