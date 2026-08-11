@@ -69,18 +69,30 @@ def main() -> int:
         default="",
         help="$PMRepositoryServiceName (defaults to the REPOSITORY name in the export)",
     )
-    parser.add_argument("--email-list", default=DEFAULT_EMAIL_LIST, help="$$WF_PAY_CALENDAR_EMAIL_LIST")
+    parser.add_argument(
+        "--email-list",
+        default="",
+        help=f"$$WF_PAY_CALENDAR_EMAIL_LIST (defaults to {DEFAULT_EMAIL_LIST})",
+    )
     parser.add_argument("--show-metadata", action="store_true", help="print the parsed metadata")
     args = parser.parse_args()
 
-    folder = parse_export(args.xml)
+    try:
+        folder = parse_export(args.xml)
+        parameters = read_parameter_file(args.parameter_file) if args.parameter_file else {}
+    except (OSError, ValueError) as error:
+        print(f"error: {error}")
+        return 1
+    if args.workflow not in folder.workflows:
+        print(
+            f"error: FOLDER {folder.name} has no WORKFLOW named {args.workflow}"
+            f" (available: {', '.join(folder.workflows)})"
+        )
+        return 1
+
     if args.show_metadata:
         describe_metadata(folder, args.workflow)
         print()
-
-    parameters: dict[str, str] = {}
-    if args.parameter_file:
-        parameters = read_parameter_file(args.parameter_file)
 
     context = RunContext(
         session_start_time=datetime.now(),
@@ -88,7 +100,9 @@ def main() -> int:
         output_dir=args.output_dir,
         wf_pp_end_year=args.pp_end_year or parameters.get("$$WF_PP_END_YEAR", ""),
         wf_pp_num=args.pp_num or parameters.get("$$WF_PP_NUM", ""),
-        wf_email_list=args.email_list or parameters.get("$$WF_PAY_CALENDAR_EMAIL_LIST", ""),
+        wf_email_list=args.email_list
+        or parameters.get("$$WF_PAY_CALENDAR_EMAIL_LIST", "")
+        or DEFAULT_EMAIL_LIST,
     )
     print(
         f"$$WF_PP_END_YEAR={context.wf_pp_end_year!r} $$WF_PP_NUM={context.wf_pp_num!r} "

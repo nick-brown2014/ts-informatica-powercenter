@@ -126,6 +126,11 @@ def _is_number(value: str) -> bool:
     return True
 
 
+def _to_decimal(value: str) -> float:
+    """IIF(NOT IS_NUMBER(<string>), 0, TO_DECIMAL(<string>))."""
+    return float(value) if _is_number(value) else 0.0
+
+
 def _write_flat_file(folder: Folder, target: str, path: Path, rows: list[dict[str, str]]) -> None:
     """Write a flat file TARGET using the field order of its TARGETFIELD list."""
     names = [column.name for column in folder.targets[target]]
@@ -177,8 +182,8 @@ def run_set_pay_calendar(
     mapping = folder.mappings["m_Pay_Calendar_Set_Pay_Calendar"]
     router = mapping.transformation("rtr_Parameter_Non_Parameter")
 
-    param_pp_end_year = int(context.wf_pp_end_year) if _is_number(context.wf_pp_end_year) else 0
-    param_pp_num = int(context.wf_pp_num) if _is_number(context.wf_pp_num) else 0
+    param_pp_end_year = _to_decimal(context.wf_pp_end_year)
+    param_pp_num = _to_decimal(context.wf_pp_num)
 
     existing = connection.execute(
         f"SELECT PP_NUM, PP_END_YEAR FROM {PAY_PERIOD_TABLE}"
