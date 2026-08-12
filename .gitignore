@@ -1,0 +1,3 @@
+pay_calendar/.venv/
+__pycache__/
+pay_calendar/**/__pycache__/

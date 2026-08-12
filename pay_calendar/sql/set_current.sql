@@ -1,0 +1,4 @@
+UPDATE HISTDBA.PAY_PERIOD
+   SET CURR_PP_FLAG = 'Y'
+ WHERE PP_NUM = :pp_num
+   AND PP_END_YEAR = :pp_end_year
